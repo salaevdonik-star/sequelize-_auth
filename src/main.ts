@@ -11,9 +11,9 @@ async function bootstrap() {
     forbidNonWhitelisted: true,
     transform: true
   }))
-
+ 
   await app.listen(PORT, () => {
     console.log(PORT);
-  })
+  }) 
 }
-bootstrap();
+bootstrap(); 

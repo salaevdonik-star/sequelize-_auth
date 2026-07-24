@@ -4,7 +4,6 @@ import { Column, Entity} from "typeorm";
 
 @Entity({ name: "auth" })
 export class Auth extends BaseEntity {
-
   @Column({ nullable: false })
   username!: string;
 

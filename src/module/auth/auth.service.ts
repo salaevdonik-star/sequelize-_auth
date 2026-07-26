@@ -119,7 +119,7 @@ export class AuthService {
     await this.authRepo.update(foundedUser.id, { code: "", otpTime: 0 });
 
     const payload = { 
-      sub: foundedUser.id, 
+      id: foundedUser.id, 
       email: foundedUser.email, 
       role: foundedUser.role 
     };

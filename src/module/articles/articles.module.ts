@@ -5,10 +5,11 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { Article } from './entities/article.entity';
 import { JwtModule } from '@nestjs/jwt';
 import { AuthModule } from '../auth/auth.module';
+import { Tag } from '../tag/entities/tag.entity';
 
 @Module({
   imports:[
-    TypeOrmModule.forFeature([Article]),
+    TypeOrmModule.forFeature([Article, Tag]),
     AuthModule
   ],
   controllers: [ArticlesController],

@@ -38,7 +38,7 @@ async function bootstrap() {
       persistAuthorization: true
     }
   })
-
+ 
   app.use("/uploads", express.static("uploads"))
 
   await app.listen(PORT, () => {
@@ -46,4 +46,4 @@ async function bootstrap() {
     console.log(`Documantation: http://localhost:${PORT}/api-docs`);
   }) 
 }
-bootstrap(); 
+bootstrap();     

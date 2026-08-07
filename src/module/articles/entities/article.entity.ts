@@ -1,5 +1,6 @@
 import Joi from "joi";
 import { BaseEntity } from "src/database/entities/base.entity";
+import { ArticleImage } from "src/module/article-images/entities/article-image.entity";
 import { Auth } from "src/module/auth/entities/auth.entity";
 import { Tag } from "src/module/tag/entities/tag.entity";
 import { Column, DeleteDateColumn, Entity, JoinColumn, ManyToOne, OneToMany } from "typeorm";
@@ -26,4 +27,7 @@ export class Article extends BaseEntity {
   @OneToMany(() => Tag, (tag) => tag.articles)
   @JoinColumn({name: "tag_id"})
   tags!: Tag[];
+
+  @OneToMany(() => ArticleImage, (articleImage) => articleImage.article, {nullable: true})
+  articleImages?: ArticleImage[]; 
 }

@@ -11,6 +11,7 @@ import {
   UseInterceptors,
   UploadedFile,
   Req,
+  Query,
 } from "@nestjs/common";
 import { ArticlesService } from "./articles.service";
 import { CreateArticleDto } from "./dto/create-article.dto";
@@ -29,8 +30,9 @@ import {
 } from "@nestjs/swagger";
 import { CreateArticleFileDto } from "./dto/create-article-file.dto";
 import { FileInterceptor } from "@nestjs/platform-express";
-import { diskStorage } from "multer"
-import path from "path"
+import { diskStorage } from "multer";
+import path from "path";
+import { QueryDto } from "./dto/query.dto";
 
 @ApiBearerAuth("JWT-auth")
 @ApiInternalServerErrorResponse({ description: "Internal server error" })
@@ -43,7 +45,7 @@ export class ArticlesController {
   @UseGuards(RolesGuard)
   @Roles(UserRole.ADMIN, UserRole.USER)
   @ApiConsumes("multipart/form-data")
-  @ApiBody({type: CreateArticleFileDto})
+  @ApiBody({ type: CreateArticleFileDto })
   @HttpCode(201)
   @Post("create_article")
   @UseInterceptors(
@@ -51,23 +53,27 @@ export class ArticlesController {
       storage: diskStorage({
         destination: path.join(process.cwd(), "uploads"),
         filename: (req, file, cb) => {
-          const uniqueSuffix = `${file.fieldname}${Date.now()}`
-          const ext = path.extname(file.originalname)
+          const uniqueSuffix = `${file.fieldname}${Date.now()}`;
+          const ext = path.extname(file.originalname);
 
-          cb(null, `${uniqueSuffix}${ext}`)
-        }
-      })
-    })
+          cb(null, `${uniqueSuffix}${ext}`);
+        },
+      }),
+    }),
   )
-  create(@Body() createArticleDto: CreateArticleDto, @UploadedFile() file: Express.Multer.File, @Req() request: any) {
+  create(
+    @Body() createArticleDto: CreateArticleDto,
+    @UploadedFile() file: Express.Multer.File,
+    @Req() request: any,
+  ) {
     return this.articlesService.create(createArticleDto, file, request);
   }
 
   @ApiOkResponse({ type: [CreateArticleDto] })
   @HttpCode(200)
   @Get("get_all_articles")
-  findAll() {
-    return this.articlesService.findAll();
+  findAll(@Query() queryDto: QueryDto) {
+    return this.articlesService.findAll(queryDto);
   }
 
   @ApiNotFoundResponse({ description: "Article not found" })

@@ -5,6 +5,7 @@ import { InjectRepository } from '@nestjs/typeorm';
 import { Article } from './entities/article.entity';
 import { In, Repository } from 'typeorm';
 import { Tag } from '../tag/entities/tag.entity';
+import { QueryDto } from './dto/query.dto';
 
 @Injectable()
 export class ArticlesService {
@@ -23,14 +24,39 @@ export class ArticlesService {
     return await this.articleRepo.save(article)
   }
 
-  async findAll(): Promise<Article[]> {
-    return await this.articleRepo.find({
-      withDeleted: true,
-      relations: {
-        author: true, 
-        tags: true
-      }
-    })
+  async findAll(queryDto: QueryDto) {
+    const { page = 1, limit = 10, search } = queryDto;
+
+    const myQuery = this.articleRepo.createQueryBuilder("article")
+    .leftJoinAndSelect("article.author", "author")
+    .leftJoinAndSelect('article.tags', 'tags')
+    .where("article.deletedAt IS NULL")
+
+
+    if(search) {
+      myQuery.andWhere(
+        `(article.title ILIKE :search 
+        OR article.text ILIKE :search 
+        or tags.title ILIKE :search)`,
+        {
+          search: `%${search}%`,
+        });
+    }
+
+    const result = await myQuery
+    .orderBy("article.createdAt", "DESC")
+    .skip((page - 1) * limit)
+    .take(limit)
+    .getMany()
+
+    const total = await myQuery.getCount();
+
+    return {
+      totalArticle: total,
+      prev: page > 1 ? {page: page - 1, limit} : undefined,
+      next: total > page * limit ? {page: page + 1, limit} : undefined,
+      result,
+    }
   }
 
   async findOne(id: number): Promise <Article> {

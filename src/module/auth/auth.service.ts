@@ -13,7 +13,7 @@ import * as nodemailer from "nodemailer";
 import * as bcrypt from "bcrypt";
 import { InjectRepository } from "@nestjs/typeorm";
 import { Repository } from "typeorm";
-import { JwtService } from '@nestjs/jwt';
+import { JwtService } from "@nestjs/jwt";
 import { ConfigService } from "@nestjs/config";
 
 @Injectable()
@@ -22,8 +22,8 @@ export class AuthService {
 
   constructor(
     @InjectRepository(Auth) private authRepo: Repository<Auth>,
-    private jwtService: JwtService, 
-    private configService: ConfigService
+    private jwtService: JwtService,
+    private configService: ConfigService,
   ) {
     this.transporter = nodemailer.createTransport({
       service: "gmail",
@@ -52,7 +52,7 @@ export class AuthService {
       email,
       password: hashPassword,
       code: randomCode,
-      otpTime: Date.now() + 120000, 
+      otpTime: Date.now() + 120000,
     });
 
     await this.authRepo.save(user);
@@ -74,29 +74,33 @@ export class AuthService {
 
     if (!foundedUser) throw new NotFoundException("User not found");
 
-    const compare = await bcrypt.compare(password, foundedUser.password);
+    if (foundedUser.password) {
+      const compare = await bcrypt.compare(password, foundedUser.password);
 
-    if (!compare) {
-      throw new UnauthorizedException("Invalid Password");
+      if (!compare) {
+        throw new UnauthorizedException("Invalid Password");
+      }
+
+      const randomCode = Array.from({ length: 6 }, () =>
+        Math.floor(Math.random() * 10),
+      ).join("");
+
+      await this.authRepo.update(foundedUser.id, {
+        code: randomCode,
+        otpTime: Date.now() + 120000,
+      });
+
+      await this.transporter.sendMail({
+        from: "salaevdonik@gmail.com",
+        to: email,
+        subject: "Login Verification Code",
+        text: `Your login code: ${randomCode}`,
+      });
+
+      return "Please check your email";
+    } else {
+      throw new UnauthorizedException("Password not found");
     }
-
-    const randomCode = Array.from({ length: 6 }, () =>
-      Math.floor(Math.random() * 10),
-    ).join("");
-
-    await this.authRepo.update(foundedUser.id, {
-      code: randomCode,
-      otpTime: Date.now() + 120000,
-    });
-
-    await this.transporter.sendMail({
-      from: "salaevdonik@gmail.com",
-      to: email,
-      subject: "Login Verification Code",
-      text: `Your login code: ${randomCode}`,
-    });
-
-    return "Please check your email";
   }
 
   async verify(verifyDto: VerifyDto) {
@@ -118,14 +122,47 @@ export class AuthService {
 
     await this.authRepo.update(foundedUser.id, { code: "", otpTime: 0 });
 
-    const payload = { 
-      id: foundedUser.id, 
-      email: foundedUser.email, 
-      role: foundedUser.role 
+    const payload = {
+      id: foundedUser.id,
+      email: foundedUser.email,
+      role: foundedUser.role,
     };
 
     return {
       token: await this.jwtService.signAsync(payload),
     };
+  }
+
+  // google-auth
+  async google(googleData: any) {
+    const { email, profilePicture, lastname, firstname } = googleData;
+
+    const foundedUser = await this.authRepo.findOne({ where: { email } });
+
+    if (foundedUser) {
+      const payload = {
+        id: foundedUser.id,
+        email: foundedUser.email,
+        role: foundedUser.role,
+      };
+
+      return {
+        token: await this.jwtService.signAsync(payload),
+      };
+    } else {
+      const user = this.authRepo.create({
+        email,
+        lastname,
+        firstname,
+        profilePicture,
+      });
+
+      await this.authRepo.save(user);
+
+      const result = await this.authRepo.findOne({where: {email}})
+       return {
+        token: await this.jwtService.signAsync({id: result?.id, email: result?.email, role: result?.role }),
+      };
+    }
   }
 }

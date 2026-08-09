@@ -9,7 +9,7 @@ async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const PORT = process.env.PORT ?? 3000
 
-  app.useGlobalPipes(new ValidationPipe({
+  app.useGlobalPipes(new ValidationPipe({ 
     whitelist: true,
     forbidNonWhitelisted: true,
     transform: true
@@ -18,7 +18,7 @@ async function bootstrap() {
   app.useGlobalFilters(new HttpExceptionFilter())
 
   const config = new DocumentBuilder() 
-  .setTitle("Maqolalar sayti")
+  .setTitle("Maqolalar sayti") 
   .setDescription("Dars uchun maqolalar sayti")
   .setVersion("1.0.0")
   .addBearerAuth({

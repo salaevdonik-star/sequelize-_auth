@@ -1,4 +1,4 @@
-import { Controller, Post, Body, HttpCode } from "@nestjs/common";
+import { Controller, Post, Body, HttpCode, Get, UseGuards, Req } from "@nestjs/common";
 import { AuthService } from "./auth.service";
 import {
   CreateAuthDto,
@@ -12,6 +12,7 @@ import {
   ApiOperation,
   ApiUnauthorizedResponse,
 } from "@nestjs/swagger";
+import { AuthGuard } from "@nestjs/passport";
 
 @ApiInternalServerErrorResponse({ description: "Internal server error" })
 @Controller("auth")
@@ -46,5 +47,18 @@ export class AuthController {
   @Post("verify")
   Verify(@Body() verifyDto: VerifyDto) {
     return this.authService.verify(verifyDto);
+  }
+
+  // google
+  @Get("google")
+  @UseGuards(AuthGuard("google"))
+  async google(@Req() req) {
+
+  }
+
+  @Get("google/callback")
+  @UseGuards(AuthGuard("google"))
+  async googleRedirect(@Req() req) {
+    return this.authService.google(req.user)
   }
 }

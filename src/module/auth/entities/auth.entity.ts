@@ -12,18 +12,30 @@ export class Auth extends BaseEntity {
   @Column()
   email!: string;
 
-  @Column()
+  @Column({nullable: true})
   password!: string;
 
   @Column({type: "enum", enum: UserRole, default: UserRole.USER})
   role!: UserRole
 
   @Column({nullable: true})
-  code!: string;
+  code?: string;
 
   @Column({ nullable: true, type: "bigint" })
   otpTime?: number;
 
+  @Column({nullable: true})
+  lastname?: string;
+
+  @Column({nullable: true})
+  firstname?: string;
+
+  @Column({nullable: true})
+  profilePicture?: string;
+
+  
+  @Column({nullable: true})
+  access_token?: string;
 
   // relations
 
